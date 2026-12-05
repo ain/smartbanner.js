@@ -1,5 +1,5 @@
 /*!
- * smartbanner.js v1.30.0 <https://github.com/ain/smartbanner.js#readme>
+ * smartbanner.js v1.30.1 <https://github.com/ain/smartbanner.js#readme>
  * Copyright © 2026 Ain Tohvri, contributors. Licensed under GPL-3.0.
  */
 (() => {
@@ -86,6 +86,23 @@
     originalTop: "data-smartbanner-original-top",
     originalMarginTop: "data-smartbanner-original-margin-top"
   };
+  var HTML_ESCAPES = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  };
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+  }
+  function escapeCSSString(value) {
+    return String(value).replace(/["'\\\u0000-\u001f\u007f]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `);
+  }
+  function safeUrl(value) {
+    let normalized = String(value).replace(/[\u0000-\u0020\u007f]/g, "").toLowerCase();
+    return /^(javascript|vbscript|data):/.test(normalized) ? "#" : value;
+  }
   function handleExitClick(event, self) {
     self.exit();
     event.preventDefault();
@@ -99,9 +116,10 @@
     }
   }
   function addEventListeners(self) {
-    let closeIcon = document.querySelector(".js_smartbanner__exit");
+    let banner = document.querySelector(".js_smartbanner");
+    let closeIcon = banner.querySelector(".js_smartbanner__exit");
     closeIcon.addEventListener("click", (event) => handleExitClick(event, self));
-    let button = document.querySelector(".js_smartbanner__button");
+    let button = banner.querySelector(".js_smartbanner__button");
     button.addEventListener("click", (event) => handleClickout(event, self));
     if (Detector.jQueryMobilePage()) {
       $(document).on("pagebeforeshow", self, handleJQueryMobilePageLoad);
@@ -206,17 +224,17 @@
     }
     get html() {
       let modifier = !this.options.customDesignModifier ? this.platform : this.options.customDesignModifier;
-      return `<div class="smartbanner smartbanner--${modifier} js_smartbanner">
-      <a href="#" class="smartbanner__exit js_smartbanner__exit" title="${this.closeLabel}" rel="nofollow"></a>
-      <div class="smartbanner__icon" style="background-image: url(${this.icon});"></div>
+      return `<div class="smartbanner smartbanner--${escapeHTML(modifier)} js_smartbanner">
+      <a href="#" class="smartbanner__exit js_smartbanner__exit" title="${escapeHTML(this.closeLabel)}" rel="nofollow"></a>
+      <div class="smartbanner__icon" style="background-image: url('${escapeHTML(escapeCSSString(this.icon))}');"></div>
       <div class="smartbanner__info">
         <div>
-          <div class="smartbanner__info__title">${this.options.title}</div>
-          <div class="smartbanner__info__author">${this.options.author}</div>
-          <div class="smartbanner__info__price">${this.price}${this.priceSuffix}</div>
+          <div class="smartbanner__info__title">${escapeHTML(this.options.title)}</div>
+          <div class="smartbanner__info__author">${escapeHTML(this.options.author)}</div>
+          <div class="smartbanner__info__price">${escapeHTML(this.price)}${escapeHTML(this.priceSuffix)}</div>
         </div>
       </div>
-      <a href="${this.buttonUrl}" target="_blank" class="smartbanner__button js_smartbanner__button" rel="noopener" aria-label="${this.buttonLabel}"><span class="smartbanner__button__label">${this.buttonLabel}</span></a>
+      <a href="${escapeHTML(safeUrl(this.buttonUrl))}" target="_blank" class="smartbanner__button js_smartbanner__button" rel="noopener" aria-label="${escapeHTML(this.buttonLabel)}"><span class="smartbanner__button__label">${escapeHTML(this.buttonLabel)}</span></a>
     </div>`;
     }
     get height() {

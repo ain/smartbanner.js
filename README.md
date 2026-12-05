@@ -15,7 +15,7 @@ Customisable and lightweight smart app banner for iOS and Android.
   - site-wide or [at a designated path](#path-designated-close)
 - Platform-specific app icon and _View_ button
 - User Agent specific targeting
-- Pure JavaScript coming in at __6.6KB minified__!
+- Pure JavaScript coming in at __7.1KB minified__!
 - [Events](#events) emitted for [API](#smartbanner-api-use) implementations
 - ECMAScript 6 (`es2015`) source
 
