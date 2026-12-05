@@ -11,6 +11,24 @@ let datas = {
   originalMarginTop: 'data-smartbanner-original-margin-top'
 };
 
+const HTML_ESCAPES = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  '\'': '&#39;'
+};
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+}
+
+function safeUrl(value) {
+  // Strip control characters and whitespace the way URL parsers do before checking the scheme
+  let normalized = String(value).replace(/[\u0000-\u0020\u007f]/g, '').toLowerCase();
+  return /^(javascript|vbscript|data):/.test(normalized) ? '#' : value;
+}
+
 function handleExitClick(event, self) {
   self.exit();
   event.preventDefault();
@@ -152,17 +170,17 @@ export default class SmartBanner {
 
   get html() {
     let modifier = !this.options.customDesignModifier ? this.platform : this.options.customDesignModifier;
-    return `<div class="smartbanner smartbanner--${modifier} js_smartbanner">
-      <a href="#" class="smartbanner__exit js_smartbanner__exit" title="${this.closeLabel}" rel="nofollow"></a>
-      <div class="smartbanner__icon" style="background-image: url(${this.icon});"></div>
+    return `<div class="smartbanner smartbanner--${escapeHTML(modifier)} js_smartbanner">
+      <a href="#" class="smartbanner__exit js_smartbanner__exit" title="${escapeHTML(this.closeLabel)}" rel="nofollow"></a>
+      <div class="smartbanner__icon" style="background-image: url(${escapeHTML(this.icon)});"></div>
       <div class="smartbanner__info">
         <div>
-          <div class="smartbanner__info__title">${this.options.title}</div>
-          <div class="smartbanner__info__author">${this.options.author}</div>
-          <div class="smartbanner__info__price">${this.price}${this.priceSuffix}</div>
+          <div class="smartbanner__info__title">${escapeHTML(this.options.title)}</div>
+          <div class="smartbanner__info__author">${escapeHTML(this.options.author)}</div>
+          <div class="smartbanner__info__price">${escapeHTML(this.price)}${escapeHTML(this.priceSuffix)}</div>
         </div>
       </div>
-      <a href="${this.buttonUrl}" target="_blank" class="smartbanner__button js_smartbanner__button" rel="noopener" aria-label="${this.buttonLabel}"><span class="smartbanner__button__label">${this.buttonLabel}</span></a>
+      <a href="${escapeHTML(safeUrl(this.buttonUrl))}" target="_blank" class="smartbanner__button js_smartbanner__button" rel="noopener" aria-label="${escapeHTML(this.buttonLabel)}"><span class="smartbanner__button__label">${escapeHTML(this.buttonLabel)}</span></a>
     </div>`;
   }
 

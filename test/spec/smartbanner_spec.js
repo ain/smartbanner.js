@@ -771,6 +771,54 @@ describe('SmartBanner', function() {
 
     });
 
+    context('with markup in option values', function() {
+
+      const HTML_MALICIOUS = `<!doctype html>
+        <html style="margin-top:10px;">
+        <head>
+          <meta name="smartbanner:title" content="&lt;img src=x onerror=&quot;window.pwned=true&quot;&gt;">
+          <meta name="smartbanner:author" content="&quot;&gt;&lt;script&gt;window.pwned=true&lt;/script&gt;">
+          <meta name="smartbanner:price" content="FREE">
+          <meta name="smartbanner:icon-apple" content="icon.jpg&quot; onmouseover=&quot;window.pwned=true">
+          <meta name="smartbanner:button" content="View&quot; onclick=&quot;window.pwned=true">
+          <meta name="smartbanner:button-url-apple" content=" JavaScript:window.pwned=true">
+          <meta name="smartbanner:close-label" content="Close&quot; onclick=&quot;window.pwned=true">
+        </head>
+        <body>
+        </body>
+      </html>`;
+
+      before(function() {
+        global.window = new JSDOM(HTML_MALICIOUS, { resources: { userAgent: USER_AGENT_IPHONE_IOS9 } }).window;
+        global.document = window.document;
+        global.getComputedStyle = window.getComputedStyle;
+        global.Event = window.Event;
+        smartbanner = new SmartBanner();
+        smartbanner.publish();
+      });
+
+      it('expected to render title as text', function() {
+        let title = document.querySelector('.smartbanner__info__title');
+        expect(title.textContent).to.eql('<img src=x onerror="window.pwned=true">');
+        expect(title.children).to.have.lengthOf(0);
+      });
+
+      it('expected to render author as text', function() {
+        let author = document.querySelector('.smartbanner__info__author');
+        expect(author.textContent).to.eql('"><script>window.pwned=true</script>');
+        expect(author.children).to.have.lengthOf(0);
+      });
+
+      it('expected to not inject event handler attributes', function() {
+        expect(document.querySelectorAll('.js_smartbanner [onclick], .js_smartbanner [onmouseover], .js_smartbanner [onerror]')).to.have.lengthOf(0);
+      });
+
+      it('expected to neutralise script URL on button', function() {
+        expect(document.querySelector('.js_smartbanner__button').getAttribute('href')).to.eql('#');
+      });
+
+    });
+
     context('without price', function() {
 
       context('with price suffixes', function() {
