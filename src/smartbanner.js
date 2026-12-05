@@ -50,10 +50,13 @@ function handleJQueryMobilePageLoad(event) {
 }
 
 function addEventListeners(self) {
-  let closeIcon = document.querySelector('.js_smartbanner__exit');
+  // Scope lookups to the banner's descendants so classes on the banner root or elsewhere on the page cannot capture listeners
+  let banner = document.querySelector('.js_smartbanner');
+
+  let closeIcon = banner.querySelector('.js_smartbanner__exit');
   closeIcon.addEventListener('click', (event) => handleExitClick(event, self));
 
-  let button = document.querySelector('.js_smartbanner__button');
+  let button = banner.querySelector('.js_smartbanner__button');
   button.addEventListener('click', (event) => handleClickout(event, self));
 
   if (Detector.jQueryMobilePage()) {

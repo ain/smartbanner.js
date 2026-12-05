@@ -1104,6 +1104,49 @@ describe('SmartBanner', function() {
 
   });
 
+  describe('event listeners', function() {
+
+    context('with close class in custom design modifier', function() {
+
+      beforeEach(function() {
+        const html = `<!doctype html>
+          <html>
+          <head>
+            ${HEAD}
+            <meta name="smartbanner:custom-design-modifier" content="ios js_smartbanner__exit">
+          </head>
+          <body>
+          </body>
+        </html>`;
+        global.window = new JSDOM(html, { resources: { userAgent: USER_AGENT_IPHONE_IOS9 }, url: 'https://localhost' }).window;
+        global.document = window.document;
+        global.getComputedStyle = window.getComputedStyle;
+        global.Event = window.Event;
+        smartbanner = new SmartBanner();
+        smartbanner.publish();
+      });
+
+      it('expected to keep extra modifier classes on banner', function() {
+        expect(document.querySelector('.js_smartbanner').classList.contains('js_smartbanner__exit')).to.be.true;
+      });
+
+      it('expected to not close banner on store button click', function() {
+        let event = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+        document.querySelector('.js_smartbanner__button').dispatchEvent(event);
+        expect(document.querySelector('.js_smartbanner')).to.exist;
+        expect(event.defaultPrevented).to.be.false;
+      });
+
+      it('expected to close banner on close button click', function() {
+        let event = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+        document.querySelector('.smartbanner__exit').dispatchEvent(event);
+        expect(document.querySelector('.js_smartbanner')).not.to.exist;
+      });
+
+    });
+
+  });
+
   describe('exit', function() {
 
     context('without jQuery Mobile', function() {
