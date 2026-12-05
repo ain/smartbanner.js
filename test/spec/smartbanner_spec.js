@@ -192,7 +192,7 @@ describe('SmartBanner', function() {
 
   const IOS_BODY = `<div class="smartbanner smartbanner--ios js_smartbanner">
       <a href="#" class="smartbanner__exit js_smartbanner__exit" title="Close iOS Smart App Banner" rel="nofollow"></a>
-      <div class="smartbanner__icon" style="background-image: url(icon--apple.jpg);"></div>
+      <div class="smartbanner__icon" style="background-image: url('icon--apple.jpg');"></div>
       <div class="smartbanner__info">
         <div>
           <div class="smartbanner__info__title">Smart Application</div>
@@ -205,7 +205,7 @@ describe('SmartBanner', function() {
 
   const ANDROID_BODY = `<div class="smartbanner smartbanner--android js_smartbanner">
       <a href="#" class="smartbanner__exit js_smartbanner__exit" title="Close Android Smart App Banner" rel="nofollow"></a>
-      <div class="smartbanner__icon" style="background-image: url(icon--google.jpg);"></div>
+      <div class="smartbanner__icon" style="background-image: url('icon--google.jpg');"></div>
       <div class="smartbanner__info">
         <div>
           <div class="smartbanner__info__title">Smart Application</div>
@@ -218,7 +218,7 @@ describe('SmartBanner', function() {
 
   const UNDEFINED_BODY = `<div class="smartbanner smartbanner--undefined js_smartbanner">
       <a href="#" class="smartbanner__exit js_smartbanner__exit" title="Close Smart App Banner" rel="nofollow"></a>
-      <div class="smartbanner__icon" style="background-image: url(icon--apple.jpg);"></div>
+      <div class="smartbanner__icon" style="background-image: url('icon--apple.jpg');"></div>
       <div class="smartbanner__info">
         <div>
           <div class="smartbanner__info__title">Smart Application</div>
@@ -231,7 +231,7 @@ describe('SmartBanner', function() {
 
   const ANDROID_CUSTOM_DESIGN_BODY = `<div class="smartbanner smartbanner--custom-design js_smartbanner">
       <a href="#" class="smartbanner__exit js_smartbanner__exit" title="Close banner" rel="nofollow"></a>
-      <div class="smartbanner__icon" style="background-image: url(icon--google.jpg);"></div>
+      <div class="smartbanner__icon" style="background-image: url('icon--google.jpg');"></div>
       <div class="smartbanner__info">
         <div>
           <div class="smartbanner__info__title">Smart Application</div>
@@ -815,6 +815,45 @@ describe('SmartBanner', function() {
 
       it('expected to neutralise script URL on button', function() {
         expect(document.querySelector('.js_smartbanner__button').getAttribute('href')).to.eql('#');
+      });
+
+    });
+
+    [
+      'x);position:fixed;inset:0;z-index:2147483647;background-image:url(x',
+      'x\');position:fixed;inset:0;z-index:2147483647;background-image:url(\'x',
+      'x&quot;);position:fixed;inset:0;z-index:2147483647;background-image:url(&quot;x',
+      'x\\\');position:fixed;inset:0;z-index:2147483647;background-image:url(\'x'
+    ].forEach(function(payload) {
+
+      context(`with style declarations in icon URL ${payload}`, function() {
+
+        before(function() {
+          const html = `<!doctype html>
+            <html>
+            <head>
+              ${HEAD.replace('content="icon--apple.jpg"', `content="${payload}"`)}
+            </head>
+            <body>
+            </body>
+          </html>`;
+          global.window = new JSDOM(html, { resources: { userAgent: USER_AGENT_IPHONE_IOS9 } }).window;
+          global.document = window.document;
+          global.getComputedStyle = window.getComputedStyle;
+          global.Event = window.Event;
+          smartbanner = new SmartBanner();
+          smartbanner.publish();
+        });
+
+        it('expected to not inject style properties into icon', function() {
+          let style = document.querySelector('.smartbanner__icon').style;
+          expect(style.position).to.be.empty;
+          expect(style.zIndex).to.be.empty;
+          expect(style.top).to.be.empty;
+          expect(style.length).to.eql(1);
+          expect(style.backgroundImage).not.to.be.empty;
+        });
+
       });
 
     });

@@ -23,6 +23,11 @@ function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 }
 
+function escapeCSSString(value) {
+  // Hex-escape quotes, backslashes and control characters so the value cannot leave a quoted CSS string
+  return String(value).replace(/["'\\\u0000-\u001f\u007f]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `);
+}
+
 function safeUrl(value) {
   // Strip control characters and whitespace the way URL parsers do before checking the scheme
   let normalized = String(value).replace(/[\u0000-\u0020\u007f]/g, '').toLowerCase();
@@ -172,7 +177,7 @@ export default class SmartBanner {
     let modifier = !this.options.customDesignModifier ? this.platform : this.options.customDesignModifier;
     return `<div class="smartbanner smartbanner--${escapeHTML(modifier)} js_smartbanner">
       <a href="#" class="smartbanner__exit js_smartbanner__exit" title="${escapeHTML(this.closeLabel)}" rel="nofollow"></a>
-      <div class="smartbanner__icon" style="background-image: url(${escapeHTML(this.icon)});"></div>
+      <div class="smartbanner__icon" style="background-image: url('${escapeHTML(escapeCSSString(this.icon))}');"></div>
       <div class="smartbanner__info">
         <div>
           <div class="smartbanner__info__title">${escapeHTML(this.options.title)}</div>
