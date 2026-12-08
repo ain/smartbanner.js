@@ -1,0 +1,57 @@
+name: Dependabot merge
+
+on:
+  schedule:
+    # Working hours: Mon-Fri, 09:07 to 16:37
+    - cron: '7,37 9-16 * * 1-5'
+      timezone: Europe/Berlin
+    # Round the clock. Skipped, without starting a runner, unless
+    # the repo variable DEPENDABOT_WORK_HOURS_ONLY is "false".
+    - cron: '22 */2 * * *'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only report what would be merged
+        type: boolean
+        default: true
+      ignore_window:
+        description: Ignore working hours and holidays for this run
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: dependabot-merge
+
+jobs:
+  merge:
+    if: github.event.schedule != '22 */2 * * *' || vars.DEPENDABOT_WORK_HOURS_ONLY == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - run: node .github/scripts/dependabot-merge.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Optional. Without it, merges do not trigger your push workflows.
+          MERGE_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
+          # Optional. Without it, the AI review is skipped.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REQUIRED_CHECKS: ${{ vars.DEPENDABOT_REQUIRED_CHECKS }}
+          WORK_HOURS_ONLY: ${{ vars.DEPENDABOT_WORK_HOURS_ONLY }}
+          HOLIDAYS: ${{ vars.DEPENDABOT_HOLIDAYS }}
+          IGNORE_WINDOW: ${{ inputs.ignore_window }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          MERGE_METHOD: squash
+          TIME_ZONE: Europe/Berlin
+          AI_MODEL: claude-haiku-5-5
