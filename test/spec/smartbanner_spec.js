@@ -1188,7 +1188,7 @@ describe('SmartBanner', function() {
     context('with jQuery Mobile', function(done) {
 
       before(function(done) {
-        global.window = new JSDOM(HTML_WITH_JQUERY_MOBILE_AND_META, { runScripts: 'dangerously', resources: { userAgent: USER_AGENT_IPHONE_IOS9 } }).window;
+        global.window = new JSDOM(HTML_WITH_JQUERY_MOBILE_AND_META, { runScripts: 'dangerously', resources: { userAgent: USER_AGENT_IPHONE_IOS9 }, url: 'http://localhost' }).window;
         global.window.conclude = () => {
           global.document = window.document;
           global.getComputedStyle = window.getComputedStyle;

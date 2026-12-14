@@ -223,7 +223,7 @@ describe('Detector', function() {
     context('with jQuery Mobile', function() {
 
       before(function(done) {
-        global.window = new JSDOM(HTML_WITH_JQUERY_MOBILE, { runScripts: 'dangerously', resources: "usable" }).window;
+        global.window = new JSDOM(HTML_WITH_JQUERY_MOBILE, { runScripts: 'dangerously', resources: "usable", url: 'http://localhost' }).window;
         global.window.conclude = function() {
           global.document = window.document;
           global.$ = window.jQuery;
@@ -257,7 +257,7 @@ describe('Detector', function() {
     context('with jQuery Mobile', function() {
 
       before(function(done) {
-        global.window = new JSDOM(HTML_WITH_JQUERY_MOBILE, { runScripts: 'dangerously', resources: "usable" }).window;
+        global.window = new JSDOM(HTML_WITH_JQUERY_MOBILE, { runScripts: 'dangerously', resources: "usable", url: 'http://localhost' }).window;
         global.window.conclude = () => {
           global.document = window.document;
           global.$ = window.jQuery;
