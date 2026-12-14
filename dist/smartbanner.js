@@ -1,5 +1,5 @@
 /*!
- * smartbanner.js v1.30.1 <https://github.com/ain/smartbanner.js#readme>
+ * smartbanner.js v1.30.2 <https://github.com/ain/smartbanner.js#readme>
  * Copyright © 2026 Ain Tohvri, contributors. Licensed under GPL-3.0.
  */
 (() => {
@@ -301,7 +301,7 @@
         restoreContentPosition();
       }
       let banner = document.querySelector(".js_smartbanner");
-      document.querySelector("body").removeChild(banner);
+      banner.remove();
       let event = new Event("smartbanner.exit");
       document.dispatchEvent(event);
       Bakery.bake(this.hideTtl, this.hidePath);
